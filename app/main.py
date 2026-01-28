@@ -3,21 +3,19 @@ from pydantic import BaseModel
 import joblib
 import numpy as np
 
-app = FastAPI(title="Simple ML Model API")
+app = FastAPI()
 
-# Load model
 model = joblib.load("app/model.pkl")
 
-# Input schema
-class InputData(BaseModel):
-    features: list
+class Input(BaseModel):
+    features: list[float]
 
 @app.get("/")
 def home():
     return {"message": "ML Model is running!"}
 
 @app.post("/predict")
-def predict(data: InputData):
+def predict(data: Input):
     X = np.array(data.features).reshape(1, -1)
-    prediction = model.predict(X)
-    return {"prediction": int(prediction[0])}
+    pred = model.predict(X)
+    return {"prediction": int(pred[0])}
